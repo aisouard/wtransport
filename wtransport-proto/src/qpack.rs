@@ -196,7 +196,7 @@ impl Decoder {
             .ok_or(DecodingError::UnexpectedFin)?;
 
         let string_data = if is_huffman {
-            let mut string_dec = Vec::with_capacity(string_len);
+            let mut string_dec = Vec::with_capacity(string_data.len());
 
             httlib_huffman::decode(
                 string_data,
@@ -579,5 +579,16 @@ mod tests {
 
             assert_eq!(value, value_dec);
         }
+    }
+
+    #[test]
+    fn string_len_larger_than_buffer_is_rejected() {
+        let mut buffer = Vec::new();
+        Encoder::encode_integer::<7, _>(0, 1_000_000, &mut buffer).unwrap();
+
+        assert!(matches!(
+            Decoder::decode_string::<7, _>(&mut buffer.as_slice()),
+            Err(DecodingError::UnexpectedFin)
+        ));
     }
 }
